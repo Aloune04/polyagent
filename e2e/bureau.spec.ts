@@ -35,7 +35,8 @@ test('the office: one open space, people who move, a terminal on a click (ADR-00
   await page.goto('/');
   const office = page.getByTestId('office');
   const button = page.getByTestId('toggle-office');
-  const person = (name: string) => office.locator('.person', { hasText: name });
+  // By its label, which starts with the name: a colleague may be saying that name.
+  const person = (name: string) => office.locator(`.person[aria-label^="${name}"]`);
   await expect(page.getByTestId('agent-pane')).toHaveCount(6, { timeout: 40_000 });
   await expect(office).toHaveCount(0);
   await button.click();
@@ -52,7 +53,8 @@ test('the office: one open space, people who move, a terminal on a click (ADR-00
   const zoe = person('Zoé');
   await expect(zoe).toHaveAttribute('data-tone', 'waiting', { timeout: 60_000 });
   await expect(zoe.locator('.person-hand-up')).toBeVisible();
-  await expect(zoe).toBeInViewport({ ratio: 1 });
+  // Not 1: a browser may measure 0.9999995 for someone entirely in sight.
+  await expect(zoe).toBeInViewport({ ratio: 0.99 });
   await expect(office.locator('[data-pose="walk"]').first()).toBeVisible({ timeout: 20_000 });
   const card = page.getByTestId('creation-progress');
   if (await card.isVisible()) await card.getByRole('button').first().click();
@@ -80,7 +82,7 @@ test('the office: one open space, people who move, a terminal on a click (ADR-00
   await page.setViewportSize({ width: 412, height: 839 });
   await page.screenshot({ path: 'test-results/captures/bureau-tel.png' });
   await zoe.click();
-  await expect(terminal.getByLabel('Bloc de discours')).toBeInViewport({ ratio: 1 });
+  await expect(terminal.getByLabel('Bloc de discours')).toBeInViewport({ ratio: 0.99 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(412);
   await page.setViewportSize({ width: 1440, height: 900 });
 

@@ -1,15 +1,12 @@
-# Checks run on every pull request that touches more than the documentation: format, lint,
-# types, server tests, then the browser tests (Playwright) against the demo project. Not on main
-# after a merge (the pull request was checked already), to spare the Actions minutes of a private
-# repository; a run can still be started by hand (Actions > Vérifications > Run workflow).
+# Checks run on every pull request, documentation included: format, lint, types, server tests, then
+# the browser tests (Playwright) against the demo project. `main` is protected and waits for both
+# jobs: a pull request that skipped them could never be merged. Not on main after a merge (the pull
+# request was checked already); a run can still be started by hand (Actions > Vérifications > Run
+# workflow).
 name: Vérifications
 
 on:
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - 'LICENSE'
   workflow_dispatch:
 
 concurrency:
