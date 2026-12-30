@@ -72,8 +72,18 @@ test('enlarges a terminal while the mouse rests on it, ready to write', async ({
     }[];
     return list.map(({ cols, rows }) => `${cols}x${rows}`).join(' ');
   };
-  await expect.poll(size).not.toContain('80x24');
-  const sizes = await size();
+  // Each terminal added makes the others smaller: read once they no longer change.
+  let sizes = '';
+  await expect
+    .poll(
+      async () => {
+        const last = sizes;
+        sizes = await size();
+        return sizes === last && !sizes.includes('80x24');
+      },
+      { intervals: [500] },
+    )
+    .toBe(true);
 
   await pane.locator('.pane-header').hover();
   await expect(pane).toHaveAttribute('data-zoomed', 'true');
