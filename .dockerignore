@@ -1,0 +1,9 @@
+.git
+**/node_modules
+.workspaces
+**/dist
+playwright-report
+test-results
+*.log
+projets
+.claude

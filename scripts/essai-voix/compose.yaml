@@ -1,0 +1,19 @@
+# Essai Whisper + Piper/Kokoro (étude, rien dans Polyagent ne s'en sert).
+# `docker compose up -d` ici, puis `node mesurer.mjs`. Ports sur 127.0.0.1 seulement.
+services:
+  voix:
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    ports:
+      - '127.0.0.1:8000:8000'
+    volumes:
+      # Les modèles téléchargés (quelques centaines de Mo) survivent à un redémarrage.
+      - modeles-voix:/home/ubuntu/.cache/huggingface/hub
+    environment:
+      # Calcul en 8 bits (bien plus rapide sur processeur que le 32 bits par défaut), sur 8 cœurs,
+      # et le modèle reste chargé : la première phrase est la seule lente.
+      WHISPER__COMPUTE_TYPE: int8
+      WHISPER__CPU_THREADS: '8'
+      WHISPER__TTL: '-1'
+    restart: 'no'
+volumes:
+  modeles-voix:

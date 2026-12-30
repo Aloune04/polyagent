@@ -1,0 +1,16 @@
+name: Idée ou amélioration
+description: Proposer une fonction ou un changement
+labels: [amélioration]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Quel problème voulez-vous résoudre, et dans quelle situation ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Votre proposition
+      description: Comment cela pourrait marcher. Les alternatives envisagées sont les bienvenues.

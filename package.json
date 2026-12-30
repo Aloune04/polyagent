@@ -1,0 +1,31 @@
+{
+  "name": "multi-ide",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "demarrer": "node scripts/demarrer.mjs",
+    "dev": "concurrently -n server,client -c blue,green \"pnpm --filter @multi-ide/server dev\" \"pnpm --filter @multi-ide/client dev\"",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @multi-ide/server start",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "node scripts/verifier-traductions.mjs && eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.56.1",
+    "@types/node": "^22.20.5",
+    "concurrently": "^10.0.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.9",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.71.1"
+  }
+}

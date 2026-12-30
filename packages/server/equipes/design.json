@@ -1,0 +1,9 @@
+{
+  "nom": "Équipe design",
+  "description": "Conçoit les parcours, les maquettes, le style et les textes de l'interface.",
+  "chef": "chef-design",
+  "ordre": 2,
+  "quand": "l'objectif touche à l'interface",
+  "metier": "ecrit",
+  "roles": ["designer-ux", "designer-ui", "redacteur-ux"]
+}

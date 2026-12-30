@@ -1,0 +1,8 @@
+{
+  "nom": "Équipe recherche et innovation",
+  "description": "Fait la recherche et la veille technologique, critique le produit et ses choix, propose des innovations et renforce les compétences de chaque rôle.",
+  "chef": "chef-innovation",
+  "ordre": 5,
+  "quand": "on te demande des idées, un regard critique, une veille ou de renforcer les rôles, ou quand la suite du projet n'est pas claire ; elle passe avant tout développement",
+  "roles": ["veilleur", "critique", "innovateur", "coach-competences"]
+}

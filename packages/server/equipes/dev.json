@@ -1,0 +1,10 @@
+{
+  "nom": "Équipe dev",
+  "description": "Conçoit, code, teste, relit et vérifie la sécurité des changements du code.",
+  "chef": "chef-dev",
+  "ordre": 1,
+  "apres": ["design"],
+  "quand": "il faut coder, tester et relire le changement",
+  "metier": "lit",
+  "roles": ["architecte", "dev-front", "dev-back", "testeur", "relecteur", "securite"]
+}

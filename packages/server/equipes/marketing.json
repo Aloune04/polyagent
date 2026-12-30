@@ -1,0 +1,10 @@
+{
+  "nom": "Équipe marketing",
+  "description": "Fait connaître le produit : page d'accueil, e-mails, publications, référencement et traductions.",
+  "chef": "chef-marketing",
+  "ordre": 3,
+  "apres": ["dev"],
+  "quand": "la fonctionnalité est prête : textes, référencement, traductions",
+  "metier": "ecrit",
+  "roles": ["redacteur-marketing", "seo", "traducteur"]
+}

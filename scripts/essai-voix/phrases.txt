@@ -1,0 +1,13 @@
+# Une phrase par ligne (les lignes qui commencent par # sont ignorées).
+# Ce que Polyagent dirait :
+Travail terminé par l’agent Alice.
+Le chef de projet de Facturation te fait un rapport.
+L’agent Bob te pose une question : quelle adresse e-mail afficher ?
+La branche de l’agent Camille est prête à fusionner dans main.
+Le projet Facturation est à l’arrêt depuis cinq minutes.
+Le directeur financier signale que le budget de jetons est dépassé.
+# Ce que tu répondrais :
+Oui, fusionne la branche d’Alice.
+Dis au chef de projet de passer à l’étape suivante.
+Où en est l’agent deux ?
+Mets le projet Facturation en pause.

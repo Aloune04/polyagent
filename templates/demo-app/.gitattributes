@@ -1,0 +1,2 @@
+# The agents edit these files on every OS: keep LF line endings in all worktrees.
+* text=auto eol=lf

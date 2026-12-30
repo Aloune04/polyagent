@@ -1,0 +1,341 @@
+/* The office (ADR-0099): the agents as people in one open space. */
+.office {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.office-frame {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: #2a2f3d;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  container-type: size;
+}
+/* The whole room, as large as it can be shown; --u is the side of one square of the drawing. */
+.office-stage {
+  --u: min(100cqw / var(--w), 100cqh / var(--h));
+  position: relative;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  overflow: hidden;
+  isolation: isolate;
+}
+.office-room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Things and people stand on their feet, at --x and --y. */
+.office-thing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--u) * var(--size));
+  pointer-events: none;
+  transform: translate(calc(var(--u) * var(--x) - 50%), calc(var(--u) * var(--y) - 100%));
+}
+.office-thing > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.office-desk {
+  --size: 34;
+}
+.office-large-desk {
+  --size: 52;
+}
+.office-plant {
+  --size: 16;
+}
+.office-sofa {
+  --size: 72;
+}
+.office-table {
+  --size: 34;
+}
+.office-tennis {
+  --size: 64;
+}
+.office-bar {
+  --size: 38;
+}
+.office-meeting {
+  --size: 60;
+}
+.office-board {
+  --size: 54;
+}
+.office-clock {
+  --size: 14;
+}
+.office-cat {
+  --size: 16;
+}
+/* In the evening, the lamps of the large desk, the coffee and the sofa. Who waits stays in the light. */
+.office-night {
+  position: absolute;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 14% 32%, #ffe3b0, transparent 24%),
+    radial-gradient(circle at 84% 16%, #ffe3b0, transparent 22%),
+    radial-gradient(circle at 86% 66%, #ffe3b0, transparent 24%), #6d78b8;
+  mix-blend-mode: multiply;
+}
+/* Not the one who leads, who would come in front of the large desk. */
+.person[data-tone='waiting']:not([data-clothes='directeur'], [data-clothes='chef']),
+.person:hover:not([data-clothes='directeur'], [data-clothes='chef']),
+.person:focus-visible:not([data-clothes='directeur'], [data-clothes='chef']) {
+  z-index: 1000 !important;
+}
+/* What the one under the mouse does, whole, at the bottom of the room. */
+.office-about {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  max-width: calc(100% - 20px);
+  padding: 7px 14px;
+  color: #ffffff;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: rgb(18 21 30 / 0.92);
+  border-radius: 8px;
+  transform: translateX(-50%);
+}
+.office-about > span {
+  color: #c3c9d8;
+}
+.office-about > .office-about-doing {
+  overflow: hidden;
+  color: #ffffff;
+  text-overflow: ellipsis;
+}
+.person {
+  --size: 20;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.person:focus-visible {
+  outline: none;
+}
+/* A shadow under the feet, a light one around the chosen person. */
+.person::before {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--u) * -1);
+  left: 10%;
+  width: 80%;
+  height: calc(var(--u) * 3);
+  background: rgb(0 0 0 / 0.22);
+  border-radius: 50%;
+}
+.person[aria-pressed='true']::before,
+.person:hover::before,
+.person:focus-visible::before {
+  bottom: calc(var(--u) * -2);
+  left: -15%;
+  width: 130%;
+  height: calc(var(--u) * 6);
+  background: rgb(255 255 255 / 0.4);
+  border: 2px solid #ffffff;
+}
+.person[data-pose='bar']::before {
+  display: none;
+}
+.person-sprite {
+  overflow: visible;
+  position: relative;
+}
+.person-name {
+  position: absolute;
+  top: calc(100% + var(--u) * 1);
+  left: 50%;
+  max-width: max(64px, calc(var(--u) * 42));
+  padding: 0 6px;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: clamp(10px, calc(var(--u) * 5), 14px);
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: rgb(18 21 30 / 0.78);
+  border-bottom: 2px solid var(--team, transparent);
+  border-radius: 6px;
+  transform: translateX(-50%);
+}
+/* The one who leads stands behind the large desk, which carries the name. */
+.person[data-clothes='directeur'][data-pose='stand'] .person-name,
+.person[data-clothes='chef'][data-pose='stand'] .person-name {
+  display: none;
+}
+.person[data-tone='waiting'] .person-name {
+  color: #17120a;
+  background: #ffd257;
+}
+.person[data-tone='error'] .person-name {
+  background: #b3262f;
+}
+.person-bubble {
+  position: absolute;
+  bottom: calc(100% + var(--u) * 1);
+  left: 55%;
+  max-width: calc(var(--u) * 84);
+  padding: 0 calc(var(--u) * 2.4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #171a22;
+  font-size: max(12px, calc(var(--u) * 7));
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: #ffffff;
+  border-radius: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 3) 0;
+}
+.person[data-tone='waiting'] .person-bubble {
+  font-size: max(12px, calc(var(--u) * 4.6));
+  line-height: 1.7;
+  background: #ffd257;
+}
+.person[data-tone='error'] .person-bubble {
+  color: #ffffff;
+  background: #d8343f;
+}
+.person[data-tone='ready'] .person-bubble {
+  background: #a8e6c1;
+}
+.office-terminal {
+  flex: 0 0 42%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.office-terminal > .pane-slot {
+  flex: 1;
+  min-height: 0;
+}
+.office-terminal-links {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .person[data-pose='walk'] .person-leg {
+    animation: person-step 0.36s steps(1) infinite;
+  }
+  .person[data-pose='walk'] .person-leg-2 {
+    animation-delay: -0.18s;
+  }
+  .person-eyes {
+    transform-origin: 0 6px;
+    animation: person-blink 4.6s steps(1) infinite;
+  }
+  .person-pull {
+    animation: person-pull 1.7s ease-in-out infinite alternate;
+  }
+  .person-steam {
+    animation: person-steam 1.8s steps(4) infinite;
+  }
+  .cat-leg {
+    animation: person-step 0.3s steps(1) infinite;
+  }
+  .cat-leg-2 {
+    animation-delay: -0.15s;
+  }
+  .person-typing {
+    animation: person-step 0.4s steps(1) infinite;
+  }
+  .person-typing-2 {
+    animation-delay: -0.2s;
+  }
+  .person-hand-up {
+    animation: person-step 0.9s steps(1) infinite;
+  }
+  .desk-code {
+    animation: desk-code 2.4s steps(6) infinite;
+  }
+  .office-ball {
+    animation: office-ball 1.1s linear infinite alternate;
+  }
+}
+@keyframes office-ball {
+  25% {
+    transform: translate(12px, -5px);
+  }
+  50% {
+    transform: translate(26px, 0);
+  }
+  75% {
+    transform: translate(39px, -5px);
+  }
+  to {
+    transform: translate(52px, 0);
+  }
+}
+@keyframes person-blink {
+  96% {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes person-pull {
+  15% {
+    transform: translateY(0);
+  }
+  85%,
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes person-steam {
+  to {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes person-step {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes desk-code {
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 900px) {
+  /* One above the other, and the page of the office scrolls. */
+  .office {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .office-frame {
+    flex: none;
+    height: 62vw;
+  }
+  .office-terminal {
+    flex: 0 0 100%;
+  }
+}

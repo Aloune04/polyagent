@@ -1,0 +1,83 @@
+# Checks run on every pull request that touches more than the documentation: format, lint,
+# types, server tests, then the browser tests (Playwright) against the demo project. Not on main
+# after a merge (the pull request was checked already), to spare the Actions minutes of a private
+# repository; a run can still be started by hand (Actions > Vérifications > Run workflow).
+name: Vérifications
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifications:
+    name: Format, lint, types, tests serveur
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  e2e:
+    name: Tests navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The image of the runner has Google Chrome: the tests use it, nothing to download (the
+      # download of Chromium and of its libraries took several minutes, and failed when the network
+      # of the runner could not reach the mirrors of Ubuntu). Without Chrome, Chromium is
+      # installed: two tries with its dependencies, then Chromium alone.
+      - name: Navigateur des tests (Chrome du serveur, sinon Chromium)
+        run: |
+          if google-chrome --version; then
+            echo "Chrome du serveur utilisé : rien à télécharger."
+            echo "PLAYWRIGHT_CHANNEL=chrome" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "Pas de Chrome sur ce serveur : installation de Chromium."
+          for attempt in 1 2; do
+            timeout 480 pnpm exec playwright install --with-deps chromium && exit 0
+            echo "Essai $attempt échoué, nouvel essai dans 30 s"
+            sleep 30
+          done
+          echo "Les dépendances ne se téléchargent pas : Chromium seul, avec celles de l'image."
+          pnpm exec playwright install chromium
+      # The tests commit and merge in the demo project.
+      - run: git config --global user.name ci && git config --global user.email ci@localhost
+      - run: pnpm build
+      # The page built once and served by the server, as `pnpm demarrer` does.
+      - run: pnpm test:e2e
+        env:
+          E2E_COMPILE: '1'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

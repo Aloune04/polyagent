@@ -1,0 +1,49 @@
+# `docker compose run --rm --build verifications` : format, lint, types et tests serveur sous Linux,
+# comme le workflow GitHub, quel que soit le système de la machine.
+services:
+  verifications:
+    build: .
+
+  # `docker compose up --build polyagent` : l'application, ouverte sur http://localhost:4000.
+  # Le code de première connexion est dans les logs : `docker compose logs polyagent`.
+  polyagent:
+    build:
+      dockerfile: Dockerfile.app
+    ports:
+      # Chaque terminal est un vrai shell : jamais publié au-delà de cette machine.
+      - '127.0.0.1:4000:4000'
+    environment:
+      # Clé de l'IA du client ; sans elle, `docker compose exec polyagent claude` connecte son compte.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Voix de Polyagent (annonces à voix haute) : voir le service `voix` ci-dessous. Vide : le
+      # navigateur lit lui-même.
+      POLYAGENT_VOIX_URL: ${POLYAGENT_VOIX_URL:-}
+    volumes:
+      # Les projets du client : le dossier qui contient ses dépôts git.
+      - ${POLYAGENT_PROJETS:-./projets}:/workspace
+      - polyagent-donnees:/data
+      # Compte de l'IA, réglages de l'utilisateur de l'image.
+      - polyagent-maison:/home/node
+    # Client dont l'identifiant d'utilisateur n'est pas 1000 (sous Linux, `id -u` et `id -g`) :
+    # POLYAGENT_UID=$(id -u) POLYAGENT_GID=$(id -g). Les volumes /data et /home/node doivent
+    # alors lui appartenir (docs/installation-docker.md).
+    user: '${POLYAGENT_UID:-1000}:${POLYAGENT_GID:-1000}'
+    restart: unless-stopped
+
+  # La voix de Polyagent : Piper (voix française) derrière Speaches, un serveur à l'API d'OpenAI.
+  # Facultatif, pour les annonces à voix haute. Dans un fichier .env à côté de ce fichier :
+  #   POLYAGENT_VOIX_URL=http://voix:8000
+  # puis : docker compose --profile voix up --build polyagent voix
+  # Jamais publié hors du réseau Docker : seul Polyagent lui parle. Le modèle de la voix (quelques
+  # dizaines de Mo) se télécharge à la première annonce et reste dans le volume.
+  voix:
+    profiles: ['voix']
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    volumes:
+      - polyagent-voix:/home/ubuntu/.cache/huggingface/hub
+    restart: unless-stopped
+
+volumes:
+  polyagent-donnees:
+  polyagent-maison:
+  polyagent-voix:

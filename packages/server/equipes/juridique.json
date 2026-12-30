@@ -1,0 +1,10 @@
+{
+  "nom": "Équipe juridique",
+  "description": "Vérifie la conformité du projet (RGPD, données personnelles et sensibles, AI Act, licences, communication) en s'appuyant sur les textes officiels d'OpenLegi.",
+  "chef": "chef-juridique",
+  "ordre": 4,
+  "apres": ["dev", "marketing"],
+  "quand": "l'objectif touche aux données personnelles ou sensibles, à l'IA, aux licences ou à la communication ; appelée dès le plan, puis à nouveau avant la fusion",
+  "metier": "ecrit",
+  "roles": ["dpo", "juriste-ia", "juriste-licences", "juriste-marketing"]
+}
